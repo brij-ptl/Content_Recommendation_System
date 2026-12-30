@@ -1,122 +1,420 @@
-# Netflix Content Recommendation System (CRS 2.0)
+# Content Recommendation System
 
-A modular, explainable, **content-based** machine learning recommendation system and metadata intelligence platform built on the existing Netflix catalog dataset, served via FastAPI (`:4001`) and a minimal vanilla HTML/CSS/JavaScript frontend (`:4000`).
+An intelligent, content-based movie and TV show recommendation platform that analyses multiple reference titles, understands content preferences, and generates personalised recommendations using machine learning.
 
-> **Approach:** Content-based filtering (no user ratings or watch logs exist in the dataset). Core recommendation ranking is **100% independent** of external metadata availability.
+The system combines weighted feature engineering, cosine similarity, fuzzy title resolution, taste profiling, explainable recommendations, and country-wise content exploration in a modular architecture.
+
+**Repository:** [brij-ptl/Content_Recommendation_System](https://github.com/brij-ptl/Content_Recommendation_System)
 
 ---
 
-## 1. System Architecture
+## Overview
+
+The Content Recommendation System (CRS 2.0) is designed to identify similarities between movies and TV shows based on their available metadata.
+
+Unlike a conventional single-title recommendation approach, CRS supports multiple reference titles. It aggregates information from all selected titles to construct a unified taste profile and recommends content based on the resulting preferences.
+
+Users can also generate recommendations without providing reference titles by manually selecting their preferred genres, moods, themes, and language.
+
+### Key Features
+
+- **Multi-Title Recommendations:** Analyse multiple movies and TV shows simultaneously to understand a user's content preferences.
+- **Taste Profile Generation:** Aggregate features from reference titles into a unified preference profile.
+- **Content-Based Filtering:** Generate recommendations using weighted feature representations and cosine similarity.
+- **Intelligent Title Matching:** Handle spelling mistakes, alternative title formats, ambiguous titles, and release-year disambiguation.
+- **Manual Recommendation Mode:** Generate recommendations using manually selected genres, moods, themes, and language.
+- **Explainable Recommendations:** Examine individual feature-channel contributions to recommendation similarity.
+- **Country Explorer:** Explore catalogue statistics, content availability, and titles by production country.
+- **Flexible Ranking:** Rank recommendations using overall relevance, taste match, balanced ranking, highest rating, or popularity.
+- **Title Comparison:** Compare two titles using their metadata and feature-level similarity.
+- **External Metadata Enrichment:** Retrieve optional cast, crew, and production information through TMDB and Wikidata integrations.
+- **Awards Intelligence:** Retrieve and validate production-specific awards, nominations, and recognition.
+- **Automated Testing:** Validate recommendation logic, title matching, metadata handling, and API functionality.
+
+---
+
+## System Architecture
 
 ```mermaid
 flowchart TD
-    A["Raw Dataset (Dataset.csv - Untouched)"] --> B["Preprocessing (ml/data_processing/)"]
-    B --> C["Feature Engineering (ml/feature_engineering/)"]
-    C --> D["Centralized Weighted Vectorization (ml/vectorization/)"]
-    D --> E["Versioned Sparse Artifacts (ml/artifacts/)"]
-    E --> F["Similarity & Channel Breakdown (ml/similarity/)"]
-    U["User Input (incl. Typos)"] --> T["Fuzzy Title Resolver (ml/title_matching/)"]
-    T --> G["Recommendation Engine & Country Filters (ml/recommendation/, ml/country_analysis/)"]
-    F --> G
-    G --> H["FastAPI Backend (:4001)"]
-    M["External Metadata & Awards (Optional Cached: TMDB / Wikidata)"] --> H
-    H --> I["Minimal HTML/CSS/JS Frontend (:4000)"]
+    A[Netflix Dataset] --> B[Data Preprocessing]
+    B --> C[Feature Engineering]
+    C --> D[Weighted Feature Encoding]
+    D --> E[TF-IDF / Count Vectorization]
+    E --> F[Feature Matrix]
+
+    G[Multiple Reference Titles] --> H[Title Resolution]
+    H --> I[Taste Profile Generation]
+    I --> J[Recommendation Engine]
+
+    K[Manual Preferences] --> J
+    F --> J
+
+    J --> L[Cosine Similarity]
+    L --> M[Filtering and Ranking]
+    M --> N[Recommendation Explanations]
+
+    O[TMDB / Wikidata] --> P[Metadata Enrichment]
+    Q[Awards Sources] --> R[Awards Validation]
+
+    N --> S[FastAPI Backend]
+    P --> S
+    R --> S
+
+    S --> T[Web Frontend]
 ```
 
-## 2. What's New in CRS 2.0
+---
 
-1. **Bug fixes from repository audit** (see [project_audit_report.md](ml/evaluation_reports/project_audit_report.md)):
-   - Centralized per-channel vectorizer config in `ml/config/ml_config.py` (removed hidden overrides in `WeightedFeatureEncoder`).
-   - Enforced strict `min_similarity = 0.0001` filtering so zero-similarity items never pad recommendations.
-   - Fixed `ContentRecommender.save_artifacts(artifacts_dir)` to honor custom directories.
-   - Added `model_version` (`2.0.0`) and `scikit-learn` compatibility validation on artifact load.
-2. **Intelligent Fuzzy Title Matching (`ml/title_matching/`):**
-   - Multi-signal RapidFuzz + character n-gram Jaccard matching with optional `(YYYY)` year validation.
-   - Auto-corrects confident typos (e.g., `"Interstelar"` → `"Interstellar"`, `"3 idiot"` → `"3 Idiots (2009)"`).
-   - Surfaces disambiguation candidates for remakes/ambiguities (e.g., `"Dune"` 1984 vs 2021, `"Strangr thing"`).
-   - Accurately reports out-of-catalog queries instead of fabricating matches.
-3. **Country-Wise Recommendations & Analytics (`ml/country_analysis/`):**
-   - Properly splits multi-country strings (e.g., `"India, United Kingdom"`).
-   - Supports `all`, `same_country`, `selected_countries`, and `cross_country` modes plus country stats.
-4. **Per-Channel Explainability & Title Comparison:**
-   - Computes true, independent per-channel cosine similarities (`genre`, `category`, `director`, `country`, `rating`, `release_era`, `duration`, `content_type`).
-   - Side-by-side comparison endpoint (`POST /api/compare`) and UI tab.
-5. **External Metadata & Awards Intelligence (`ml/external_metadata/`, `ml/awards_analysis/`):**
-   - Provider-agnostic architecture: disk JSON cache with TTL → optional `TMDB_API_KEY` → zero-key Wikidata SPARQL → honest offline fallback.
-   - Validates matches on **title + year + type** together (never marks remakes or unverified records as verified).
-   - Lead actor/actress lists populated strictly from explicit provider gender & top billing.
-   - Awards strictly distinguish **Won** vs **Nominated** vs **Shortlisted** vs **Honorary** and are tied to the specific production.
-6. **Automated Tests (`ml/tests/test_crs2.py`):** Full pytest coverage with mocked external APIs.
+## Technology Stack
 
-## 3. Dataset Description & Limitations
+| Component | Technologies |
+|---|---|
+| Programming Language | Python, JavaScript |
+| Machine Learning | Scikit-learn, NumPy, SciPy |
+| Data Processing | Pandas |
+| Vectorization | TF-IDF, CountVectorizer |
+| Similarity | Cosine Similarity |
+| Title Matching | RapidFuzz, Character N-gram Jaccard |
+| Backend | FastAPI, Uvicorn |
+| Frontend | HTML5, CSS3, Vanilla JavaScript |
+| API Validation | Pydantic |
+| External Data | TMDB API, Wikidata SPARQL |
+| Model Persistence | Joblib, SciPy Sparse Matrices |
+| Testing | Pytest |
 
-- **Source:** `Dataset.csv` (preserved untouched at project root).
-- **Records:** 8,790 raw → **8,786 unique titles** (6,123 Movies, 2,663 TV Shows; 42 categories).
-- **Columns:** `show_id`, `type`, `title`, `director`, `country`, `date_added`, `release_year`, `rating`, `duration`, `listed_in`.
-- **Missing schema columns:** `cast` and `description` are absent from the raw CSV.
-- **Hidden missing values:** 2,588 `"Not Given"` directors and 287 `"Not Given"` countries are excluded from similarity tokens.
-- **Note:** `"Interstellar"`, `"The Dark Knight"`, and `"Dune"` are **not** in this Netflix CSV snapshot (`"Breaking Bad"`, `"Stranger Things"`, `"3 Idiots"`, `"Inception"`, `"Midnight Mass"` are included). The real movie titled `"Unknown"` (`s1468`) is preserved.
+---
 
-## 4. Evaluation Results (`K=10`, reproducible sample `n=200`)
+## Recommendation Methodology
 
-> **Disclaimer:** `Precision@10`, `Recall@10`, and `F1@10` are metadata-based **proxy metrics** (canonical genre Jaccard ≥ 0.50 or shared director), not actual user satisfaction scores.
+### 1. Data Preprocessing
 
-| Experiment | P@10 (Proxy) | Diversity (1-ILS) | Coverage | Cross-Type Rate |
-|---|---:|---:|---:|---:|
-| Exp 1: Baseline TF-IDF (Plain Text) | 0.8665 | 0.3298 | 0.1691 | 1.90% |
-| Exp 2: Genre & Category Only | 1.0000 | 0.0119 | 0.1109 | 0.00% |
-| Exp 3: Combined Unweighted Features | 0.9195 | 0.2113 | 0.1962 | 0.00% |
-| **Exp 4: Weighted Features (TF-IDF)** | **0.9985** | **0.1578** | **0.1860** | **0.00%** |
-| Exp F: Country-Aware (`country=3.0`) | 0.9805 | 0.1728 | 0.1925 | 0.70% |
-| Exp G: Cross-Type (`type=0, genre=4`) | 0.9990 | 0.1310 | 0.1763 | 16.35% |
-| Exp H: Weighted CountVectorizer | 1.0000 | 0.1589 | 0.1860 | 0.00% |
+The raw catalogue is processed to handle missing values, normalize text, standardize metadata, and prepare structured information for feature extraction.
 
-**Feature Ablation Insight (`ml/evaluation_reports/feature_ablation.csv`):**
-- Dropping **`director`** shrinks features from `5,180` → `195` and drops diversity from `0.1578` → `0.0580`.
-- Dropping **`category`** (leaving canonical `genre`) raises cross-type recommendations from `0.0%` → **`22.8%`** while preserving `P@10 = 0.9955`.
+### 2. Feature Engineering
 
-## 5. API Endpoints (`http://127.0.0.1:4001`)
+The system extracts multiple independent feature channels:
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| `GET` | `/api/health` | Backend, ML engine & external provider readiness |
-| `GET` | `/api/titles` | Paginated titles (`search`, `type`, `country`) |
-| `GET` | `/api/search` | Substring + fuzzy-assisted title search |
-| `POST` | `/api/title/resolve` | Exact, fuzzy, and disambiguation resolver |
-| `GET` | `/api/title/{title_id}` | Netflix catalog metadata |
-| `GET` | `/api/title/{title_id}/metadata` | Cached (or `?live=true`) external cast/crew |
-| `GET` | `/api/title/{title_id}/awards` | Verified production-specific awards & nominations |
-| `POST` | `/api/recommend` | Top-K recommendations with multi-facet filters & channel breakdown |
-| `POST` | `/api/compare` | Side-by-side comparison of two titles |
-| `GET` | `/api/genres` | Dynamic genre/category list with counts |
-| `GET` | `/api/countries` | Dynamic country list (multi-country split) |
-| `GET` | `/api/countries/stats` | Country catalog stats (`?country=India`) |
-| `GET` | `/api/model/info` | Model version, size, thresholds |
-| `GET` | `/api/model/features` | Active feature channels, weights & dimensions |
+| Feature Channel | Purpose |
+|---|---|
+| Genre | Identifies shared content themes |
+| Category | Captures Netflix catalogue categories |
+| Director | Identifies common directors |
+| Country | Captures production-country similarities |
+| Rating | Represents content maturity classifications |
+| Release Era | Groups content by release period |
+| Duration | Represents movie duration or TV seasons |
+| Content Type | Distinguishes movies from TV shows |
 
-## 6. Installation & Execution
+### 3. Weighted Feature Representation
+
+Each feature channel is assigned a configurable importance weight before vectorization.
+
+This allows the recommendation engine to prioritize meaningful content characteristics instead of treating every metadata field equally.
+
+### 4. Similarity Calculation
+
+The generated feature representations are compared using cosine similarity.
+
+The recommendation engine ranks eligible titles based on their similarity to the user's taste profile and applies the requested filters and ranking strategy.
+
+Zero-similarity recommendations are excluded.
+
+### 5. Recommendation Explanation
+
+The system provides feature-level similarity information to help explain why a particular title was recommended.
+
+---
+
+## Recommendation Modes
+
+### Title-Based Mode
+
+Users enter multiple movies or TV shows they enjoy.
+
+The system:
+
+1. Resolves all entered titles against the catalogue.
+2. Identifies spelling corrections and ambiguous matches.
+3. Extracts features from every selected title.
+4. Aggregates the reference titles into a taste profile.
+5. Generates and ranks recommendations.
+6. Excludes the reference titles from the recommendation results.
+
+### Manual Preference Mode
+
+Users can generate recommendations without entering reference titles.
+
+Available preference inputs include:
+
+- Preferred genres
+- Moods
+- Story themes
+- Custom themes and keywords
+- Preferred language
+
+The recommendation engine converts these selections into a preference representation and ranks matching catalogue titles.
+
+---
+
+## Dataset
+
+The project uses a Netflix catalogue dataset containing movie and TV show metadata.
+
+**Dataset statistics:**
+
+| Metric | Value |
+|---|---:|
+| Original records | 8,790 |
+| Unique titles after preprocessing | 8,786 |
+| Movies | 6,123 |
+| TV Shows | 2,663 |
+| Catalogue categories | 42 |
+
+**Available columns:**
+
+`show_id`, `type`, `title`, `director`, `country`, `date_added`, `release_year`, `rating`, `duration`, `listed_in`.
+
+**Dataset limitations:**
+
+- The original dataset does not contain cast or description columns.
+- Missing director and country values are excluded from corresponding similarity features.
+- External metadata enrichment is kept separate from the core recommendation calculations.
+- Recommendations are restricted to the available catalogue snapshot.
+
+---
+
+## Model Evaluation
+
+The recommendation engine was evaluated using multiple feature representation and weighting experiments.
+
+The following results represent the weighted TF-IDF configuration:
+
+| Metric | Result |
+|---|---:|
+| Precision@10 (proxy) | 0.9985 |
+| Diversity (1 - ILS) | 0.1578 |
+| Catalogue Coverage | 0.1860 |
+| Cross-Type Recommendation Rate | 0.00% |
+
+**Evaluation note:** Precision, Recall and F1 measurements use metadata-based relevance proxies, including genre overlap and shared directors. They do not represent actual user satisfaction or real-world recommendation accuracy.
+
+Additional experiments and feature ablation results are available in:
+
+`ml/evaluation_reports/`
+
+---
+
+## Project Structure
+
+```text
+Content_Recommendation_System/
+│
+├── backend/
+│   ├── main.py
+│   └── requirements.txt
+│
+├── frontend/
+│   ├── index.html
+│   ├── style.css
+│   └── app.js
+│
+├── ml/
+│   ├── artifacts/
+│   ├── awards_analysis/
+│   ├── config/
+│   ├── country_analysis/
+│   ├── data_processing/
+│   ├── evaluation_reports/
+│   ├── experiments/
+│   ├── external_metadata/
+│   ├── feature_engineering/
+│   ├── recommendation/
+│   ├── similarity/
+│   ├── tests/
+│   ├── title_matching/
+│   ├── vectorization/
+│   ├── evaluation.py
+│   └── preprocessing.py
+│
+├── .env.example
+├── .gitignore
+├── Dataset.csv
+├── LICENSE
+└── README.md
+```
+
+---
+
+## Installation and Setup
+
+### Prerequisites
+
+- Python 3.10 or higher
+- pip
+- Git
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/brij-ptl/Content_Recommendation_System.git
+
+cd Content_Recommendation_System
+```
+
+### 2. Create a Virtual Environment
+
+**Windows PowerShell:**
 
 ```powershell
-# Install pinned dependencies
+python -m venv venv
+
+.\venv\Scripts\Activate.ps1
+```
+
+### 3. Install Dependencies
+
+```bash
 pip install -r backend/requirements.txt
+```
 
-# Copy optional env template (leave TMDB_API_KEY blank for Wikidata/offline mode)
-copy .env.example .env
+### 4. Configure Environment Variables
 
-# Build versioned ML artifacts
-python -m ml.recommendation.content_recommender
+Create a `.env` file using the provided example:
 
-# Run CRS 2.0 experiments & feature ablation
-python -m ml.experiments.algorithm_comparison
+```powershell
+Copy-Item .env.example .env
+```
 
-# Run automated test suite
-pytest ml/tests/test_crs2.py -v
+External API credentials are optional.
 
-# Start Backend (port 4001)
+- TMDB API key: Optional
+- OMDb API key: Optional
+- Wikidata integration: Available without an API key
+
+The core recommendation engine does not require external API credentials.
+
+### 5. Start the Backend
+
+Open the first terminal:
+
+```bash
 uvicorn backend.main:app --host 127.0.0.1 --port 4001
+```
 
-# Start Frontend (port 4000)
+Backend URL:
+
+`http://127.0.0.1:4001`
+
+API documentation:
+
+`http://127.0.0.1:4001/docs`
+
+### 6. Start the Frontend
+
+Open a second terminal in the project root and activate the same virtual environment if necessary.
+
+```bash
 python -m http.server 4000 --directory frontend
 ```
 
-Open **http://localhost:4000** in your browser.
+Open the application:
+
+`http://localhost:4000`
+
+The backend and frontend must both be running for the complete application to function.
+
+---
+
+## Model Artifacts
+
+Precomputed recommendation artifacts are stored in:
+
+`ml/artifacts/`
+
+These include:
+
+- `recommender_artifacts.joblib`
+- `feature_matrix.npz`
+- `title_index.joblib`
+- `cleaned_dataset.csv`
+
+The recommendation engine loads these artifacts to avoid rebuilding the feature representation every time the application starts.
+
+To regenerate the artifacts:
+
+```bash
+python -m ml.recommendation.content_recommender
+```
+
+---
+
+## API Endpoints
+
+The FastAPI backend exposes the following endpoints:
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/health` | Check backend and model health |
+| GET | `/api/titles` | Retrieve catalogue titles |
+| GET | `/api/search` | Search titles |
+| POST | `/api/title/resolve` | Resolve and validate title queries |
+| GET | `/api/title/{title_id}` | Retrieve title details |
+| GET | `/api/title/{title_id}/metadata` | Retrieve external metadata |
+| GET | `/api/title/{title_id}/awards` | Retrieve awards information |
+| POST | `/api/taste-profile` | Generate a multi-title taste profile |
+| POST | `/api/recommend` | Generate recommendations |
+| POST | `/api/compare` | Compare two titles |
+| GET | `/api/genres` | Retrieve available genres |
+| GET | `/api/countries` | Retrieve available countries |
+| GET | `/api/countries/stats` | Retrieve country statistics |
+| GET | `/api/model/info` | Retrieve model information |
+| GET | `/api/model/features` | Retrieve feature configuration |
+
+---
+
+## Testing
+
+Run the automated test suite from the project root:
+
+```bash
+pytest ml/tests/ -v
+```
+
+The tests cover:
+
+- Fuzzy title matching and typo correction
+- Ambiguous title resolution
+- Zero-similarity filtering
+- Multi-country processing
+- External metadata validation
+- Awards validation
+- Artifact saving and loading
+- API endpoint functionality
+- Multi-title taste profile aggregation
+- Manual recommendation mode
+
+---
+
+## Future Scope
+
+Potential areas for further development include:
+
+- Hybrid recommendation using collaborative and content-based filtering.
+- User feedback and interaction-based preference learning.
+- Improved semantic understanding of movie plots and descriptions.
+- Personalised recommendation history and long-term user profiles.
+- Expanded metadata sources and richer content attributes.
+- Advanced recommendation evaluation using real user interactions.
+
+---
+
+## License
+
+This project is distributed under the license available in the repository's `LICENSE` file.
+
+---
+
+**Content Recommendation System — CRS 2.0**
+
+*Turning content preferences into intelligent recommendations.*
