@@ -1,0 +1,11 @@
+# 1. Start Backend API (port 4001)
+uvicorn backend.main:app --host 127.0.0.1 --port 4001
+
+# 2. Start Frontend Server (port 4000)
+python -m http.server 4000 --directory frontend
+
+# 3. Rebuild ML artifacts (after editing ml_config.py)
+python -m ml.recommendation.content_recommender
+
+# 4. Re-run evaluation experiments
+python -m ml.experiments.algorithm_comparison

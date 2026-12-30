@@ -1,0 +1,9 @@
+experiment,k,sample_size,num_features,precision_at_k,recall_at_k,f1_at_k,intra_list_similarity,diversity,catalog_coverage,avg_recommendation_similarity,cross_type_rec_rate,evaluation_time_seconds,fit_time_seconds,configuration
+Ablation: -genre,10,200,5146,0.991,0.0197,0.0374,0.7381,0.2619,0.1842,0.7474,0.0,1.6511,0.2586,Weighted TF-IDF without 'genre' channel
+Ablation: -category,10,200,5138,0.9955,0.0197,0.0375,0.8212,0.1788,0.1707,0.7999,0.228,1.6243,0.2007,Weighted TF-IDF without 'category' channel
+Ablation: -director,10,200,195,0.9985,0.0202,0.0382,0.942,0.058,0.1954,0.9513,0.0,1.7682,0.2083,Weighted TF-IDF without 'director' channel
+Ablation: -country,10,200,5095,0.999,0.0204,0.0385,0.8604,0.1396,0.182,0.8561,0.0,1.7647,0.2435,Weighted TF-IDF without 'country' channel
+Ablation: -rating,10,200,5162,0.999,0.0202,0.0383,0.8595,0.1405,0.173,0.8524,0.0,1.7259,0.2074,Weighted TF-IDF without 'rating' channel
+Ablation: -release_era,10,200,5173,0.9995,0.0204,0.0385,0.8537,0.1463,0.1765,0.8509,0.0,1.9877,0.1926,Weighted TF-IDF without 'release_era' channel
+Ablation: -duration,10,200,5173,0.998,0.0202,0.0382,0.8487,0.1513,0.1814,0.8476,0.0,1.883,0.1883,Weighted TF-IDF without 'duration' channel
+Ablation: -content_type,10,200,5178,0.9985,0.0202,0.0382,0.8405,0.1595,0.1859,0.8415,0.0,3.2788,0.2021,Weighted TF-IDF without 'content_type' channel

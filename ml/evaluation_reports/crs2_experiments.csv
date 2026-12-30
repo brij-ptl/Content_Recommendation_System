@@ -1,0 +1,8 @@
+experiment,k,sample_size,num_features,precision_at_k,recall_at_k,f1_at_k,intra_list_similarity,diversity,catalog_coverage,avg_recommendation_similarity,cross_type_rec_rate,evaluation_time_seconds,fit_time_seconds,configuration
+Exp 1: Baseline TF-IDF (Plain Text),10,200,5000,0.8665,0.0173,0.0327,0.6702,0.3298,0.1691,0.6648,0.019,1.2973,0.1254,"Plain text concatenation of listed_in, type, rating, country, director (TF-IDF 1-2 grams)"
+Exp 2: Genre & Category Only,10,200,76,1.0,0.0204,0.0386,0.9881,0.0119,0.1109,0.9911,0.0,1.0711,0.0553,"Canonical genres (1.0) + exact listed_in categories (1.0), TF-IDF"
+Exp 3: Combined Unweighted Features,10,200,5180,0.9195,0.0171,0.0327,0.7887,0.2113,0.1962,0.8202,0.0,1.2816,0.1647,"All 8 engineered channels weighted equally (1.0), TF-IDF"
+Exp 4: Weighted Features (TF-IDF),10,200,5180,0.9985,0.0202,0.0382,0.8422,0.1578,0.186,0.8433,0.0,1.339,0.1929,"Tuned multi-channel weights from ml_config.py: {'genre': 3.0, 'category': 2.5, 'director': 2.0, 'country': 1.0, 'rating': 1.2, 'release_era': 0.8, 'duration': 0.6, 'content_type': 0.5}"
+Exp F: Country-Aware (country=3.0),10,200,5180,0.9805,0.0197,0.0373,0.8272,0.1728,0.1925,0.8432,0.007,1.2714,0.1659,Boosted country weight (3.0) over default TF-IDF weights
+"Exp G: Cross-Type (type=0, genre=4)",10,200,5178,0.999,0.0202,0.0382,0.869,0.131,0.1763,0.8564,0.1635,1.6612,0.1615,Cross-type configuration removing content_type penalty and boosting canonical genre
+Exp H: Weighted CountVectorizer,10,200,5180,1.0,0.0204,0.0386,0.8411,0.1589,0.186,0.8418,0.0,1.3774,0.2205,Same tuned weights as Exp D using CountVectorizer

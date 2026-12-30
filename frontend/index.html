@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Content Recommendation System (CRS)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container main-content">
+    <div id="status-banner" class="status-banner hidden" role="alert"></div>
+    <div id="correction-banner" class="correction-banner hidden"></div>
+
+    <!-- VIEW 1: Minimal Homepage (NO permanent top navigation menu) -->
+    <section id="view-home" class="view active" aria-label="Home">
+      <div class="home-wrapper">
+        <div class="home-brand-mark">CRS</div>
+        <h1 class="main-title">Content Recommendation System</h1>
+        <p class="subtitle">Discover movies and TV shows tailored to your taste.</p>
+        <p class="home-desc">
+          Tell CRS the titles you already enjoy—or choose your preferred genres, moods, and
+          themes manually—to receive explainable recommendations from the Netflix catalogue.
+        </p>
+        <button id="explore-btn" class="btn btn-primary btn-large" type="button">
+          Explore CRS
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: Explore Destination Hub -->
+    <section id="view-explore" class="view" aria-label="Explore CRS">
+      <div class="section-topbar">
+        <div class="brand-inline">
+          <span class="brand-mark">CRS</span>
+          <span class="brand-name">Content Recommendation System</span>
+        </div>
+        <button id="back-home-btn" class="btn btn-secondary btn-small" type="button">
+          Back to Home
+        </button>
+      </div>
+
+      <div class="explore-heading">
+        <h1>Where would you like to go?</h1>
+        <p class="helper-text">Choose a section to begin exploring the catalogue.</p>
+      </div>
+
+      <div class="dest-grid">
+        <button class="dest-card" data-nav="recommend" type="button">
+          <span class="dest-num">01</span>
+          <h2>Movie &amp; TV Recommendations</h2>
+          <p>
+            Add multiple titles you enjoy to build a combined taste profile—or set your
+            preferences manually—and discover tailored recommendations.
+          </p>
+          <span class="dest-action">Open Recommendations →</span>
+        </button>
+
+        <button class="dest-card" data-nav="countries" type="button">
+          <span class="dest-num">02</span>
+          <h2>Country Explorer</h2>
+          <p>
+            Browse the real Netflix catalogue by country with filters for content type,
+            genre, release year, search, sorting, and pagination.
+          </p>
+          <span class="dest-action">Open Country Explorer →</span>
+        </button>
+
+        <button class="dest-card" data-nav="model" type="button">
+          <span class="dest-num">03</span>
+          <h2>Model Information</h2>
+          <p>
+            Inspect the complete technical documentation: dataset statistics, preprocessing,
+            feature channels, vectorization, similarity, and evaluation results.
+          </p>
+          <span class="dest-action">Open Model Info →</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Recommendations (Two-Mode Taste Profiling) -->
+    <section id="view-recommend" class="view" aria-label="Recommendations">
+      <div class="section-topbar">
+        <div class="brand-inline">
+          <span class="brand-mark">CRS</span>
+          <span class="brand-name">Movie &amp; TV Recommendations</span>
+        </div>
+        <button class="btn btn-secondary btn-small" data-nav="explore" type="button">
+          ← Back to Explore
+        </button>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="panel mode-panel">
+        <p class="section-label">How would you like to tell CRS your taste?</p>
+        <div class="mode-switch" role="tablist">
+          <button id="mode-title-btn" class="mode-btn active" role="tab" type="button">
+            Based on titles I like
+          </button>
+          <button id="mode-manual-btn" class="mode-btn" role="tab" type="button">
+            I will select my preferences manually
+          </button>
+        </div>
+      </div>
+
+      <!-- MODE A: Multi-Title Reference Selection -->
+      <div id="mode-title-panel">
+        <div class="panel">
+          <h2>Which movies or TV shows do you enjoy watching?</h2>
+          <p class="helper-text">
+            Add multiple titles you have watched and liked. CRS will analyse their combined
+            characteristics to understand your taste.
+          </p>
+
+          <div class="search-block">
+            <label for="search-input">Search and add reference titles</label>
+            <input
+              id="search-input"
+              type="text"
+              placeholder="e.g. Stranger Things, 3 Idiots, Inception, Midnight Mass..."
+              autocomplete="off"
+            />
+            <div id="search-results" class="search-results hidden" role="listbox"></div>
+          </div>
+
+          <div id="disambiguation-box" class="disambiguation-box hidden">
+            <p class="section-label">Multiple matches found — select the intended title to add</p>
+            <div id="disambiguation-list" class="disambiguation-list"></div>
+          </div>
+
+          <div class="selected-refs-header">
+            <span id="ref-count-label" class="ref-count-label">0 reference titles added (up to 15)</span>
+            <button id="clear-refs-btn" class="btn btn-secondary btn-small hidden" type="button">
+              Clear All
+            </button>
+          </div>
+          <div id="selected-chips" class="chip-grid chips-selected"></div>
+        </div>
+
+        <!-- Combined Taste Profile Preview -->
+        <div id="taste-profile-panel" class="panel hidden">
+          <h2>Your Taste Profile</h2>
+          <p class="helper-text">
+            Built from all your selected reference titles. Add or remove titles above to update it.
+          </p>
+          <div id="taste-profile-content" class="profile-grid"></div>
+        </div>
+      </div>
+
+      <!-- MODE B: Manual Taste Selection -->
+      <div id="mode-manual-panel" class="panel hidden">
+        <h2>Don't want to enter titles? Set your preferences manually.</h2>
+        <p class="helper-text">
+          Choose the genres, moods, themes, language, and country you are interested in.
+        </p>
+
+        <div class="taste-subsection">
+          <h3>Genres</h3>
+          <div class="genre-count-row">
+            <label for="genre-count-select">How many genres would you like to select?</label>
+            <select id="genre-count-select" class="compact-select">
+              <option value="0">0</option>
+              <option value="1">1</option>
+              <option value="2" selected>2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </div>
+          <div id="dynamic-genres-container" class="dynamic-genres-grid"></div>
+        </div>
+
+        <div class="taste-subsection">
+          <h3>Mood</h3>
+          <div id="mood-options" class="chip-grid"></div>
+        </div>
+
+        <div class="taste-subsection">
+          <h3>Story Themes</h3>
+          <div id="theme-options" class="chip-grid"></div>
+          <div class="control-group" style="margin-top:10px;">
+            <label for="custom-theme-input">Custom theme or keyword (optional)</label>
+            <input id="custom-theme-input" type="text" placeholder="e.g. heist, courtroom drama, space..." />
+          </div>
+        </div>
+
+        <div class="taste-subsection">
+          <h3>Preferred Language</h3>
+          <div class="control-group" style="max-width:300px;">
+            <select id="pref-language">
+              <option value="">Any language</option>
+              <option value="English">English</option>
+              <option value="Hindi">Hindi</option>
+              <option value="Korean">Korean</option>
+              <option value="Japanese">Japanese</option>
+              <option value="Spanish">Spanish</option>
+              <option value="French">French</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recommendation Settings (Shared for both modes) -->
+      <div id="settings-section" class="panel hidden">
+        <h2>Recommendation Settings</h2>
+        <div class="settings-grid">
+          <div class="control-group">
+            <label for="top-k-select">Number of recommendations</label>
+            <select id="top-k-select">
+              <option value="5">5</option>
+              <option value="10" selected>10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="type-filter">Content type</label>
+            <select id="type-filter">
+              <option value="">Both (Movies &amp; TV Shows)</option>
+              <option value="Movie">Movies</option>
+              <option value="TV Show">TV Shows</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="country-mode">Country preference</label>
+            <select id="country-mode">
+              <option value="all">Any country</option>
+              <option value="same_country">Same country as reference titles</option>
+              <option value="cross_country">Different countries</option>
+              <option value="selected_countries">Specific country</option>
+            </select>
+          </div>
+
+          <div id="specific-country-wrap" class="control-group hidden">
+            <label for="country-filter">Select country</label>
+            <select id="country-filter">
+              <option value="">Choose a country...</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="ranking-strategy">Ranking preference</label>
+            <select id="ranking-strategy">
+              <option value="best_overall" selected>Best overall match</option>
+              <option value="best_taste_match">Best match for my taste</option>
+              <option value="balanced">Balanced ranking</option>
+              <option value="highest_rated">Highest rated</option>
+              <option value="most_popular">Most popular</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="year-min">From year</label>
+            <input id="year-min" type="number" min="1920" max="2025" placeholder="Any" />
+          </div>
+
+          <div class="control-group">
+            <label for="year-max">To year</label>
+            <input id="year-max" type="number" min="1920" max="2025" placeholder="Any" />
+          </div>
+
+          <div class="control-group">
+            <label for="min-similarity">Minimum similarity</label>
+            <select id="min-similarity">
+              <option value="0.0001" selected>Any positive match</option>
+              <option value="0.3">30%</option>
+              <option value="0.5">50%</option>
+              <option value="0.7">70%</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="cta-row">
+          <button id="recommend-btn" class="btn btn-primary btn-large" type="button">
+            Find Similar Titles
+          </button>
+        </div>
+      </div>
+
+      <div id="loading-indicator" class="loading-box hidden">
+        Analysing your preferences and finding recommendations...
+      </div>
+
+      <section id="results-section" class="panel hidden">
+        <div class="results-header">
+          <h2>Recommended Titles</h2>
+          <span id="results-summary" class="results-summary"></span>
+        </div>
+        <div id="results-list" class="results-list"></div>
+      </section>
+    </section>
+
+    <!-- VIEW 4: Country Explorer -->
+    <section id="view-countries" class="view" aria-label="Country Explorer">
+      <div class="section-topbar">
+        <div class="brand-inline">
+          <span class="brand-mark">CRS</span>
+          <span class="brand-name">Country Explorer</span>
+        </div>
+        <button class="btn btn-secondary btn-small" data-nav="explore" type="button">
+          ← Back to Explore
+        </button>
+      </div>
+
+      <div class="panel">
+        <h2>Explore by Country</h2>
+        <div class="explorer-top">
+          <div class="control-group">
+            <label for="explorer-country-select">Select Country</label>
+            <select id="explorer-country-select">
+              <option value="">Choose a country...</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="explorer-stats" class="explorer-stats hidden">
+          <h3 id="explorer-country-heading">—</h3>
+          <div class="stats-row">
+            <span><strong>Total Titles:</strong> <span id="stat-total">0</span></span>
+            <span><strong>Movies:</strong> <span id="stat-movies">0</span></span>
+            <span><strong>TV Shows:</strong> <span id="stat-tv">0</span></span>
+          </div>
+          <p id="stat-genres" class="genres-line"></p>
+        </div>
+
+        <div id="explorer-filters" class="explorer-filters hidden">
+          <div class="type-toggle" role="group" aria-label="Content type">
+            <button class="toggle-btn active" data-type="" type="button">Both</button>
+            <button class="toggle-btn" data-type="Movie" type="button">Movies</button>
+            <button class="toggle-btn" data-type="TV Show" type="button">TV Shows</button>
+          </div>
+
+          <div class="explorer-filter-grid">
+            <div class="control-group">
+              <label for="explorer-search">Search within country</label>
+              <input id="explorer-search" type="text" placeholder="Search titles..." />
+            </div>
+            <div class="control-group">
+              <label for="explorer-genre">Genre</label>
+              <select id="explorer-genre">
+                <option value="">All Genres</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="explorer-year">Release Year</label>
+              <select id="explorer-year">
+                <option value="">All Years</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="explorer-sort">Sort</label>
+              <select id="explorer-sort">
+                <option value="title_asc">Alphabetical (A–Z)</option>
+                <option value="title_desc">Alphabetical (Z–A)</option>
+                <option value="year_desc">Release Year (Newest)</option>
+                <option value="year_asc">Release Year (Oldest)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section id="explorer-list-section" class="panel hidden">
+        <div class="results-header">
+          <h2>Catalogue Titles</h2>
+          <span id="explorer-count-summary" class="results-summary"></span>
+        </div>
+        <div id="explorer-title-list" class="results-list"></div>
+        <div id="explorer-pagination" class="pagination-bar"></div>
+      </section>
+
+      <div id="explorer-loading" class="loading-box hidden">Loading catalogue titles...</div>
+    </section>
+
+    <!-- VIEW 5: Model Information -->
+    <section id="view-model" class="view" aria-label="Model Information">
+      <div class="section-topbar">
+        <div class="brand-inline">
+          <span class="brand-mark">CRS</span>
+          <span class="brand-name">Model Information</span>
+        </div>
+        <button class="btn btn-secondary btn-small" data-nav="explore" type="button">
+          ← Back to Explore
+        </button>
+      </div>
+
+      <div class="panel">
+        <h2>Complete Model Documentation</h2>
+        <div id="model-info-output" class="model-info-output">
+          <p class="empty-message">Loading model documentation...</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

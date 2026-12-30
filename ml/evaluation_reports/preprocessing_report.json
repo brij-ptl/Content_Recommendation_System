@@ -1,0 +1,58 @@
+{
+  "raw_dataset_path": "Dataset.csv",
+  "original_record_count": 8790,
+  "cleaned_record_count": 8786,
+  "exact_duplicates_removed": 0,
+  "content_duplicates_removed": 4,
+  "total_duplicates_removed": 4,
+  "missing_values_before": {
+    "show_id": 0,
+    "type": 0,
+    "title": 0,
+    "director": 2588,
+    "country": 287,
+    "date_added": 0,
+    "release_year": 0,
+    "rating": 0,
+    "duration": 0,
+    "listed_in": 0
+  },
+  "missing_values_after": {
+    "show_id": 0,
+    "type": 0,
+    "title": 0,
+    "director": 2587,
+    "country": 287,
+    "date_added": 0,
+    "release_year": 0,
+    "rating": 0,
+    "duration": 0,
+    "listed_in": 0,
+    "date_added_parsed": 0,
+    "duration_value": 0,
+    "duration_unit": 0
+  },
+  "note_on_missing_values": "Counts include both true nulls and placeholder strings such as 'Not Given'. Unknown directors/countries are preserved as 'Unknown' for display and excluded from similarity tokens so missing values never induce false similarity.",
+  "content_type_distribution": {
+    "Movie": 6123,
+    "TV Show": 2663
+  },
+  "unique_categories_count": 42,
+  "release_year_range": {
+    "min": 1925,
+    "max": 2021
+  },
+  "columns_used_for_recommendation": [
+    "type",
+    "listed_in",
+    "director",
+    "country",
+    "rating",
+    "release_year",
+    "duration"
+  ],
+  "columns_not_present_in_dataset": [
+    "cast",
+    "description"
+  ]
+}
